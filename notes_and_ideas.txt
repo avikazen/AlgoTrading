@@ -5,48 +5,209 @@ for rpi server:
         from local powershell: 
             scp -r pi@raspberry:~/Documents/AlgoTrading/data/scraped_OHLC D:\other_data\fin_data\crypto_OHLC_05-09-2025            
 
-Crypto  trading:
+To do:
+ - start experiment tracker
+ - Look into COT reports and how to use it
+ - Look into vol profile indicator and gow it can be used to identify support/resistance
+ - Bamlh0a0hym2 ticker as indicator
+ - look into Fama French factors
+ - look into sharpe ratio, gain to pain ratio
+ - look into vc, es, nq futures
+ - look up relative strength new highs ahead of price
+ - volume profile correlate with fib levels?
+ - for relative to market indicator, switch to a rolling z score. Test it with etfs of different sectors relative to sp500
+ - look into canslim srtategy
+ - implement walk forward backtester with optional training window lookback param and min lookback param
+ - add disk saving/loading to extractor and optional column removal
+More candlestick analyses: balanced class correlation, extract price changes only on nonzero candle days (and maybe days around) and plot distributions for each vs distribution of the rest, train model
+- run candlestick analysis on both daily and hiuy candles and see how diferent probabilities are
+- Look at homebuilders and economically sensitive stocks and see how they respond to bottoms. Consider a feature 
 
-to do:
-    - set up lambda to pull latest price, sends alerts, and eventually make trades
-        - alerts sent to slack channel?
-        - maybe refences a gsheet that can contain alert thresholds?
-    - set up a viewer that allows arbitrary files to be dropped in and plotted
-        - dynamic number of plots
-    - Make a spreadhseet to track crypto experiements
+Articles:
+High yield spread as indicator of business cycle:
+https://verdadcap.com/archive/the-best-macro-indicator
+ 
+Youtube:
+trader tom, david paul, al brooks, NNFX
 
-- strategy ideas:
-    - use decorrelation time of some lookback window of the diff price, and if above a threshold apply copy last all-in strategy
-    - Utilize multiple scales of exponential moving averaging, like if price is avove 10 hour but below 3 hour sell.
-    - dca in out depending on ema trend
+Feature ideas:
+each of ohlc delta from candle mean (maybe divided by moving standard deviation?
+Macroeconomic indicators like credit spread
+Market cap
+Sector category
+Change in earnings per share (trandline?)
+Recenue/profit (maybe change or relative to sector average?)
+Return on equity < look yhis up
+Pe ratio
+Full market pc ratio?
+Can i get historic options data?
+- reddit post scraper - WSB mention counter?
+ - % down from all time high, last week high, last month high etc
+ - % above last week low etc
+- % from various SMAs, and their trends (lags)
+- perhaps % from sma X trend (1/-1)?
+ - n ma / m ma, for example 2 hr moving avg divided by 2 week ma
+ - detrended max-autocorrelation to find stocks with strong cyclical pattern
+ - previous day was green/red
+ - scrape number of job postings per company. Use rate of change as indicator. Couls also narrow to certain titles, like sales or account management https://api.theirstack.com/#description/introduction
+https://coresignal.com
+CPI
+federal funds rate
+Unemployment rate / employment data
+Mean treasury yield level
+Change of mean ...
+Slope of yield curve
+change in slope of yield curve - https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&page=1
+Similar to above but with 
+Gdp/growth?
+Week/month of year
+Options volatility term structure and skew - https://www.pyquantnews.com/the-pyquant-newsletter/understanding-volatility-term-structure-and-skew
+Retail sales yoy 
+Us dollar index
+Use simple strategy outputs as indicators 
+advance/decline's correlation with DJI or VTI or SPY
+Ndq
+Dji
+Vix
+Dxy
+Vwap
+T2108
+relative volume
+helsinki ashi candles
+which way helsinki ashi wciks point
+Relative strength vs spy, vti or sector etf. Use vwap as option
+Dif or trend in volatility 
+Indicators from custom pinescript on TV
+Support/resistance algo?
+p/e / sector avg
+Diff or % change normalized by std
+Moving z score norm
+Unusual options activity (vol / open interest?) 
+Find tops and bottoms - somehow quantify rate of recovery after drawdown. Might indicate strength
+Quits/unemployment/obs/wages etc
+market/index breadth - % of stocks in index outperforming the index
+Diff vix % / diff spy % ( trending together or no?)
+Short term correlation between gold and spy
+Standard deviations from moving average
+Something with peak finding
+Money flow indicator - ive/ivw (large cap growth / large cap value)
+Correlation coef between assets, like gold/spy/btc/fxe/vti/vxus etc
+Predict magnitude of price move using volume. Then do something with that, like if price above prediction×1.1, likely a low volume breakout
+Predict price using spy or some index, then use error as feature.
+Add 89 as moving avg period
+Categorical feats of three bar permutations for volume, true range and close price order. Argsort(argsort()) to generate permutation. Combine with candlestick patterns
+Number of all time highs in sp500 or given sector
+Price of stock detrended by index (fit line and subtract prediction)
+Ratio of avg price move up vs avg price move down. Can maybe tell you about whether it moves up or down more sharply. A high ratio means fastee rises and slower falls
+Indicator ratios by asset - full indicator df of one over full df of other
+Co_trev_1_num from catch22 (and other catch22 feats?)
+(close-open)/vol. Maybe normalized.
+% of nyse stocks above moving average
 
-- feature ideas: 
-    - slope of different lenght moving avgs
-    - moving variance
-    - day of week, hour of day, minute of hour 
-    - max, min, variance of different time horizons
+Screener ideas:
+- stocks that made new ath (or maybe time-frame high)
+last n peaks
+last n valleys
+For trending: Scan for max linear/quadratic slope divided by variance of residuals (volatility)
+For swings: Scan using fft and find maximum amplitute, maybe after detrending
+Stocks to make new highs first after a dip
+Relative strength on dips
 
-NN experiments: 
-    - find architecture that can predict (and generalize) features like max, min, variance of forcast horizon
-    - try combo of longer lookback with bigger steps and shorted lookback with smaller steps?
-    - add some feature extraction (like variance) and inject after conv layers
-    - predicting mean of target window
-    - ensemble method of multipl methods or multiple time horizons
-    - classify random walk from real data
-        what about random walk build from power distrubution, or empiracle distribution built from data itself
-    - classify if data is moving forward or bacward
-    - ass fractality: classify minute vs 15 minute vs 30 min etc given equivalent windows 
-    - try "encoding" timeseries by training autoencoder. Use this latent space as input to other models, even decision tree
-    - instead of using real data to train latent space, can we use random walk data in autoencoder?
 
-other ideas:
-    - qualitatively look at prioces after large movements vs steady state 
-    - models likely need to be designed to consider recent data more heavily. 
-        - What if the model had a layer weighting scheme, where earlier layers are more resistant to change
-        - could also maybe train and slowly lock offf earlier layers over time
-        - or just self supervise a model then lock off earlier layers?
 
-Models to test:
-- minirocket
-- timesnet
-- itransformer
+Modeling ideas:
+Polynomial regression on lag values. Mayne agter some form of tokenization
+Make a different model for each of:
+- full market (or many stocks, indexes)
+- sector
+- stock specific fundementals
+- stock specific technicals
+Make multiple models for different time horizons , i.e. next candle, next week, next month, next quarter, next year
+Train multiple models with different subsets of features. Can split up highly correlatiled features. Average or vote with outputs.
+Multiple models with different historical timeframes, i.e. 3 mo, 1 year, 5 year etc
+multiple models with different random samples from training set
+Ensemble models
+image recognition for chart patterns?
+predict price slope over next week/month/quarter. Should be less noisy then a single close price as a target variable.
+- Could also just predict up/down
+Train a model specifically around earnings
+Remove data around earnings for other models
+regression model for price, classification model for up/down
+also maybe regression model but only for positive gain (any negative is treated as zero. Second model for negative moves.
+Classify bull/bear/sodeways markets
+Classify tops/bottoms from everything else
+Use fundementals model to predict trend over next year or more
+Once i have a model, analyze in test set and see if accurate predictions tend to cluster. I.e. are there periods of more predictability? Perhaps yesterdays accuracy can be a confdence metric
+Meta-model that uses historical accuracy as additional features
+Come up with ways to measuere confidence
+- ensemble methods
+- k nearest neoghbors with u certainty measure?
+Predict the moving z score normalized price
+convert timeseries into just a series of peaks and valleys and forecast that
+Economics model:
+- find top indicators for stock prices
+- use these indicators with sector indecies along with all sorts of economic data into a single model that forecasts them all at once
+- Predict all of 1,2,3,4,5 days out in one go. Use agreement to assess certainty
+- Monte carlo dropout model
+- train model using just a bunch of tickers as features
+predict high/low over given forward period
+predict average price over given forward period
+Clasify support bounces that worked vs support bounces that failed
+Label breakouts from false breakouts
+
+Experiment Ideas:
+Distribution of lows (as %) on positive days, and distribution of highs on negative days
+Also distribution of times (maybe hours fromnsyart) of high/lows.
+- canary in the coal mine - order top 250 stocks by largest losses and feed whole vector into a model?
+- plot whole market at once, color coded by market cap or liquidity (or other things
+- analyz premarket patterns - find most similar premarket patterns, then plot the rest of the day for thos days. Any similarity?
+- analyze average and max draw down during bull cycle for a given stock/index
+- analyze on average how many drawdowns at a certain % in a year
+- examine earnings correlations between companies
+- apply 3sma then convert to binary (red or green). Count number of candles in each block of continuous red/green, and forn a distribution or red run-lengths and green run-lengths. Can maybe use this to screen for most consistent stocks (minimum entropy of distributions)
+ - analyze relative ratios of indexes to find best performing sectors. There shoukd be apecific spy sector etfs. Example xle, xlk, xlv etc. Plot each of these divided by spy and plot against each other to view trends.
+- calculate mean and standard dev number of green candles in a row. Also see what the current run is. If favorable, enter trade based on this.
+- classify between first half and second half of bull market phases. Also bear market phases.
+- buy N random stocks
+- - if any stock is ever in the red, sell imediately and distribute to remainder
+- - or alternatively buy n additional random stocksvs
+- train model that can similarity match at different scales. Almost like an autendocser where the input is tranformed with lots ofnaugmentations and a model has to match them.
+- predict probability distributions of high and low of a given horizon. Use variance, mean, high, low of different lookback windows as inputs
+- train autoencoder on data. This should find and memorize the repeating patterns. If this works on unseen data, then use this as a preprocessing layer and train a model using the cleaned signal to forcast. Can also potentiallu use reconstruction accuracy to filter out unpredictable segments?
+- Use random walk classifier to sperate "learnable" from "unlearnable" segments. Segments that cannot be correctly classified as price data would be considered unlearnable. Do not include these in train set. At inference, run the classifier forst to see if it should even be attempted to predict
+- Conv autoencoder to tokenize/downsample
+- High pass filter (subtract ema) rather than diff to make data stationary
+- Simply reshape the input vector to covert from 1d to 2d, then use 2d convs
+    - this allows for two different axes at two different scales
+    - could be extended to 3 or more dimensions
+- line up historical data by month. Maybe aligning on first monday of the month. See if there are any days that correlate more than others somehow. Could be a way to spot passive flow?
+- detrend each mag7 using mag7 index and plot against each other
+- Look at past earings dates and see how often the market has predicted correctly, meaning since the last earnings date, did the market move up when the following earning is a beat and vice versa. Also looknat hom many times that correlates with a pullback at earnings
+
+
+Dataframe postprocessing:
+- check for stationarity by looking at statistical overlap of windows over time. If stationary, normalize. If not, apply stationary procedure 
+- - could try multiple procedures at once to see what works better
+
+
+App improvements:
+ - labeler
+ - delete plots button
+ - refresh to reset
+
+Other strategy ideas and notes
+search on MA crossover to find optimal params for given stock. This would be a good baseline
+If i have two highly inversy correlated assets (spy and short spy) i could purchase the inverse as a hedge rather than a stop loss. Could be entered at same point a stop loss would have been set. That way i dont have to sell and pay taxes.
+Scan for ath. Buy with a traing stop..
+Perhaps a single strategy doesnt have to beat buy/hold. The combination of a number of sparsely occuring, high win rate strategies might be the key. 
+Loose stops or no stops in a bull market
+Tight stops in choppy water
+Something involving fib levels. Maybe trim at fib level or stop below fib level then buy at next
+Fond level that daily price crosses the most in some lookback period. Trade above/below that level
+Use stock specific impulses, like an earnings report, to interrogate its influence on other names. Likely mag 7 names can influence other stocks? Is this meaningful?
+
+Resources:
+ Daily shot - paid newsletter but might be source for macro indicators to watch
+Unusual whales - eebsite offering extensive historical options data
+Py quant network - good source for info and code https://www.pyquantnews.com/the-pyquant-newsletter/improve-your-sharpe-ratio-simple-hedge
+https://stocknear.com/ - good for fundementals
