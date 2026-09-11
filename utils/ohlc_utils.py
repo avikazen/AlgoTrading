@@ -35,7 +35,7 @@ def infer_interval(df, monte_carlo_n=100):
     '''
     intervals = []
     for i in range(monte_carlo_n):
-        # monte carlo approach to handl epotential weekends/holidays
+        # monte carlo approach to handle potential weekends/holidays
         rand_idx = np.random.randint(0, len(df)-1)
         intervals.append(df.index[rand_idx+1] - df.index[rand_idx])
     intervals = pd.Series(intervals)
