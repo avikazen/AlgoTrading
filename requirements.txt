@@ -8,7 +8,7 @@ scipy
 scikit-learn
 # pytorch
 # backtesting
-openbb
+yfinance
 
 # for tulipy indicators
 tulipy

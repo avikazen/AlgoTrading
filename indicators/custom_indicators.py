@@ -5,6 +5,8 @@ import utils.ohlc_utils as ut
 from utils import local_data_interface as ldi
 from indicators.proto import Indicator
 from scipy import signal
+import utils.math_utils as mu
+from zlib import compress
 
 class ticker(Indicator):
     '''
@@ -124,7 +126,7 @@ class percent_from_local_high(Indicator):
     
     def calculate(self, df):
         indicator_df = pd.DataFrame(index=df.index)
-        local_max = df['high'].rolling(self.period).max()
+        local_max = df['high'].rolling(self.perizod).max()
         indicator_df[self.get_default_label()] = df[self.key] / local_max
         return indicator_df
     
@@ -141,4 +143,56 @@ class percent_from_local_low(Indicator):
         local_min = df['low'].rolling(self.period).min()
         indicator_df[self.get_default_label()] = df[self.key] / local_min - 1
         return indicator_df
+
+class CompressionEntropy(Indicator):
+    '''
+    A new entropy method that uses zlib compression (LZ77 + huffman encoding) to estimate entropy.
+    Before compression is applied, the signal is meaned/binned to "tokenize" it to make it more compressible.
+    This idea is that this method will be better for timeseries because it will quantify the repetition in the signal,
+    unlike basic entropy that does not consider sample order.
+    In a way this is similar to approx. entropy, but seems to run much faster from my tests.
+    
+    Inputs:
+        mean_len: int
+            The length of the running mean filter to apply to the signal before binning 
+        res : int
+            The number of bins to use for binning the signal.
+    '''
+   
+    def __init__(self, window_size, res=3, paa = 1, key='close'):
+        self.window_size = window_size
+        self.res = res
+        self.paa = paa
+        self.key = key
+    
+    def calculate(self, df):
+        def compression_ratio(x): 
+            if self.paa > 1:
+                trim_len = len(x) % self.paa
+                if trim_len > 0:
+                    x = x[:-trim_len]
+                #apply a mean aggregation to downsample the signal
+                x = x.reshape(-1, self.paa).mean(axis=1)
+            if self.res is not None: 
+                #bin data to lower bit depth
+                x = mu.normalize(x, range = (0, self.res))
+                #convert to smallest possible datatype
+                if self.res < 2**8:
+                    x = x.astype(np.uint8)
+                elif self.res < 2**16:
+                    x = x.astype(np.uint16)
+                elif self.res < 2**32:
+                    x = x.astype(np.uint32)
+                else:
+                    x = x.astype(np.uint64)
+            x = x.tobytes()
+            ratio = len(compress(x)) / len(x)
+            return ratio
+        
+        ratios = df[self.key].rolling(window= self.window_size).apply(compression_ratio, raw=True)
+        
+        indicator_df = pd.DataFrame(index=df.index)
+        indicator_df[self.get_default_label()] = ratios
+        return indicator_df
+
 
