@@ -147,10 +147,7 @@ class percent_from_local_low(Indicator):
 class CompressionEntropy(Indicator):
     '''
     A new entropy method that uses zlib compression (LZ77 + huffman encoding) to estimate entropy.
-    Before compression is applied, the signal is meaned/binned to "tokenize" it to make it more compressible.
-    This idea is that this method will be better for timeseries because it will quantify the repetition in the signal,
-    unlike basic entropy that does not consider sample order.
-    In a way this is similar to approx. entropy, but seems to run much faster from my tests.
+    https://www.sciencedirect.com/science/article/abs/pii/S1746809426017866
     
     Inputs:
         mean_len: int
